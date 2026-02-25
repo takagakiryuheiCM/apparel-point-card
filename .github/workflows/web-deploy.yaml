@@ -1,0 +1,67 @@
+name: web-deploy
+on:
+  workflow_call:
+    inputs:
+      stageName:
+        required: true
+        type: string
+      awsRoleArn:
+        required: true
+        type: string
+
+      # タグ名が渡されなかった場合はmainの最新のコミットをデプロイする
+      tagName:
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+jobs:
+  web-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        if: inputs.tagName == ''
+
+      - name: Checkout Tag
+        uses: actions/checkout@v4
+        if: inputs.tagName != ''
+        with:
+          ref: ${{ inputs.tagName }}
+
+      # devcertのlibnss3-toolsのインストールに失敗することがあったのでリポジトリの更新を行う
+      - name: Update package cache
+        run: sudo apt-get update
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: "package.json"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ inputs.awsRoleArn }}
+          aws-region: ap-northeast-1
+
+      - name: Codegen
+        run: pnpm run codegen
+
+      - name: CDK Deploy
+        run: pnpm run deploy:web:${{ inputs.stageName }}

@@ -1,0 +1,22 @@
+{
+  "name": "@classmethod/aws-util",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "fix": "run-s fix:format fix:lint validate:tsc",
+    "fix:format": "prettier --cache --write '**/*.{ts,json,yml,yaml,md}'",
+    "fix:lint": "eslint --cache --max-warnings 0 --fix '**/*.{ts,tsx}'",
+    "sort": "sort-package-json",
+    "update:pkgs": "ncu -u",
+    "validate": "run-p validate:*",
+    "validate:format": "prettier --cache -c '**/*.{ts,json,yml,yaml,md}'",
+    "validate:lint": "eslint --cache --max-warnings 0 '**/*.ts'",
+    "validate:tsc": "tsc"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-ssm": "3.600.0",
+    "@aws-sdk/client-sts": "3.600.0"
+  }
+}

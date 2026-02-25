@@ -1,0 +1,29 @@
+{
+  // List of tools to generate configurations for. You can specify "*" to generate all tools.
+  "targets": ["cursor", "claudecode", "cline"],
+
+  // Features to generate. You can specify "*" to generate all features.
+  "features": ["rules", "ignore", "mcp", "commands", "subagents"],
+  
+  // Base directories for generation.
+  // Basically, you can specify a `["."]` only.
+  // However, for example, if your project is a monorepo and you have to launch the AI agent at each package directory, you can specify multiple base directories.
+  "baseDirs": ["."],
+
+  // Delete existing files before generating
+  "delete": true,
+
+  // Verbose output
+  "verbose": false,
+
+  // Advanced options
+  "global": false,  // Generate for global(user scope) configuration files
+  "simulatedCommands": false,  // Generate simulated commands
+  "simulatedSubagents": false,  // Generate simulated subagents
+  "modularMcp": false  // Enable modular-mcp for context compression (experimental, Claude Code only)
+
+  // Deprecated experimental options (for backward compatibility)
+  // "experimentalGlobal": false,
+  // "experimentalSimulateCommands": false,
+  // "experimentalSimulateSubagents": false
+}

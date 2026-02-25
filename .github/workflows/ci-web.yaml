@@ -1,0 +1,102 @@
+name: ci-web
+
+on:
+  pull_request:
+
+env:
+  PLAYWRIGHT_CACHE_PATH: playwright-image
+  PLAYWRIGHT_VERSION: v1.43.0-jammy
+
+jobs:
+  check-web:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.changes.outputs.web }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            web:
+              - ".github/workflows/ci-web.yaml"
+              - "web/**"
+              - "package.json"
+              - "web/package.json"
+
+  ci-web:
+    runs-on: ubuntu-latest
+    needs: check-web
+    if: needs.check-web.outputs.web == 'true'
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # devcertのlibnss3-toolsのインストールに失敗することがあったのでリポジトリの更新を行う
+      - name: Update package cache
+        run: sudo apt-get update
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: "package.json"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache playwright Docker image
+        id: cache-playwright
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAYWRIGHT_CACHE_PATH }}
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Pull and save playwright Docker images
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: |
+          docker pull mcr.microsoft.com/playwright:${PLAYWRIGHT_VERSION}
+          docker save mcr.microsoft.com/playwright:${PLAYWRIGHT_VERSION} -o ${PLAYWRIGHT_CACHE_PATH}
+
+      - name: Load Docker images
+        run: |
+          docker load -i ${PLAYWRIGHT_CACHE_PATH}
+
+      - name: Generate types
+        run: pnpm -F web run codegen
+
+      - name: Generate config
+        run: pnpm -F web run config:dev
+
+      - name: Check lint
+        run: |
+          pnpm -F web run validate
+          pnpm run validate:cspell
+      - name: Run build
+        run: pnpm -F web run build
+
+      - name: Start web server for test
+        run: pnpm -F web run start:test &
+
+      - name: Wait for web server
+        run: |
+          npx wait-on http://localhost:3001
+
+      - name: Run tests
+        run: |
+          pnpm -F web run test
+          pnpm -F web run test:ci
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-snapshot-result
+          path: web/test-results/
+          retention-days: 1

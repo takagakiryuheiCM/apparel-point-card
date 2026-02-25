@@ -1,0 +1,647 @@
+openapi: 3.0.3
+info:
+  title: マッハ会員証テンプレート API
+  version: 0.0.0
+tags:
+  - name: member
+    description: 会員
+  - name: authorization
+    description: 認可（CRMサーバーとのOAuth2.0）
+paths:
+  /members:
+    post:
+      tags:
+        - member
+      summary: 仮会員登録
+      description: |
+        仮会員を登録する。
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemporaryMemberResponse"
+        "400":
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "409":
+          description: 既に仮会員が存在する
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictErrorResponse"
+        "500":
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /members/me:
+    get:
+      tags:
+        - member
+      summary: 会員取得
+      description: |
+        登録済みの会員（仮会員または本会員）を取得する。
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberResponse"
+              examples:
+                仮会員取得:
+                  value:
+                    id: U88661834b3730e926dc9ccd41db1837a
+                    status: TEMPORARY
+                    point: 10
+                    membersNumber: 1234567890128
+                本会員取得:
+                  value:
+                    id: U12345834b3730e926dc9ccd41db1837a
+                    status: OFFICIAL
+                    point: 10
+                    membersNumber: 1234567890128
+                    email: member@example.com
+                    familyName: 山田
+                    givenName: 太郎
+                    familyNameKana: ヤマダ
+                    givenNameKana: タロウ
+                    phoneNumber: 090-0000-0000
+                    birthDate: 1990-01-23
+                    gender: MALE
+                    postalCode: 1234567
+                    pref: 北海道
+                    city: 札幌市
+                    address: １番 テストマンション９９９号室
+
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "404":
+          description: 登録済みの会員（仮会員または本会員）が存在しない。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+        "500":
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+    patch:
+      tags:
+        - member
+      summary: 本会員登録情報変更
+      description: |
+        本会員の場合のみ登録情報の変更ができる。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOfficialMemberParams"
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: 本会員登録情報更新成功
+        "400":
+          description: |
+            - バリデーションエラー。
+            - リクエストボディの項目が不正である場合。
+            - 情報を更新したいユーザーのステータスが仮会員である場合（status=TEMPORARY）。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "404":
+          description: |
+            指定したユーザー(仮会員|本会員)が存在しない。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotFoundErrorResponse"
+  /members/me/definitive-registration:
+    post:
+      tags:
+        - member
+      summary: 本会員登録
+      description: |
+        仮会員を本会員に変更する。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterOfficialMemberParams"
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: 本会員登録成功
+        "400":
+          description: |
+            バリデーションエラー。
+            ミニアプリ側で既に本会員登録されている。
+            ミニアプリに登録済みの仮会員が存在しない。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "409":
+          description: |
+            入力したメールアドレスが既に会員システムAPI側に登録されている。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictErrorResponse"
+        "500":
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+  /members/me/integrate:
+    post:
+      tags:
+        - member
+      summary: アカウント統合
+      description: |
+        本システムの仮会員とCRMサーバーにすでに存在する本会員とを統合をする
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntegrateMeParams"
+      responses:
+        "200":
+          description: 成功
+        "400":
+          description: |
+            - バリデーションエラー
+            - ミニアプリに登録済みの会員が存在しない
+            - ミニアプリ側で既に本会員登録されている
+            - リクエストボディの`state`または`code`が不正な値もしくは有効期限切れになっている
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "500":
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+
+  /authorization-url:
+    post:
+      tags:
+        - authorization
+      summary: 認可URL発行
+      description: 認可URLを発行する。
+      security:
+        - Bearer: []
+      responses:
+        "201":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationUrlResponse"
+        "400":
+          description: |
+            - バリデーションエラー
+            - 登録済みの仮会員が存在しない(`MemberNotFoundError`)
+            - すでに本会員登録されている(`AlreadyOfficialMemberError`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        "401":
+          description: |
+            LINEの認証エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedErrorResponse"
+        "500":
+          description: サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalServerErrorResponse"
+
+components:
+  schemas:
+    RegisterOfficialMemberParams:
+      type: object
+      properties:
+        mailAddress:
+          type: string
+          description: メールアドレス
+          example: example@example.com
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          description: パスワード
+          example: P@ssw0rd
+          minLength: 8
+          maxLength: 50
+        familyName:
+          type: string
+          description: 姓
+          example: 山田
+          maxLength: 20
+        givenName:
+          type: string
+          description: 名
+          example: 太郎
+          maxLength: 20
+        familyNameKana:
+          type: string
+          description: 姓(カナ)
+          example: ヤマダ
+          maxLength: 20
+        givenNameKana:
+          type: string
+          description: 名(カナ)
+          example: タロウ
+          maxLength: 20
+        phoneNumber:
+          type: string
+          description: 電話番号
+          example: "01234567890"
+          pattern: ^[0-9]{10,11}$
+        birthDate:
+          type: string
+          description: 生年月日
+          example: "2000-01-01"
+          format: date
+        gender:
+          $ref: "#/components/schemas/Gender"
+        postalCode:
+          type: string
+          description: 郵便番号
+          example: "1234567"
+          pattern: ^[0-9]{7}$
+        pref:
+          type: string
+          description: 住所（都道府県）
+          example: 北海道
+          minLength: 3
+          maxLength: 4
+        city:
+          type: string
+          description: 住所（市区町村）
+          example: 札幌市
+          minLength: 1
+          maxLength: 20
+        address:
+          type: string
+          description: 住所（番地およびアパート、マンション名、階数など)
+          example: １番 テストマンション９９９号室
+          minLength: 1
+          maxLength: 60
+      required:
+        - mailAddress
+        - password
+        - familyName
+        - familyNameKana
+        - givenName
+        - givenNameKana
+        - phoneNumber
+        - birthDate
+        - gender
+        - postalCode
+        - pref
+        - city
+        - address
+    UpdateOfficialMemberParams:
+      type: object
+      # 外部API呼び出しを前提とし、必須項目がないため、空のリクエストボディが送信された場合に
+      # そのまま外部APIにリクエストを送信させないために、最低1つ以上のプロパティを必須としてる
+      minProperties: 1
+      # また、未定義のプロパティのみのリクエストボディを送信された場合に
+      # minPropertiesが回避されてしまうのでadditionalPropertiesをfalse にしている
+      additionalProperties: false
+      properties:
+        mailAddress:
+          type: string
+          description: メールアドレス
+          example: example@example.com
+          format: email
+          maxLength: 254
+        phoneNumber:
+          type: string
+          description: 電話番号
+          example: "01234567890"
+          pattern: ^[0-9]{10,11}$
+        birthDate:
+          type: string
+          description: 生年月日
+          example: "2000-01-01"
+          format: date
+        familyName:
+          type: string
+          description: 姓
+          example: 山田
+          maxLength: 20
+        givenName:
+          type: string
+          description: 名
+          example: 太郎
+          maxLength: 20
+        familyNameKana:
+          type: string
+          description: 姓(カナ)
+          example: ヤマダ
+          maxLength: 20
+        givenNameKana:
+          type: string
+          description: 名(カナ)
+          example: タロウ
+          maxLength: 20
+        gender:
+          $ref: "#/components/schemas/Gender"
+        postalCode:
+          type: string
+          description: 郵便番号
+          example: "1234567"
+          pattern: ^[0-9]{7}$
+        pref:
+          type: string
+          description: 住所（都道府県）
+          example: 北海道
+          minLength: 3
+          maxLength: 4
+        city:
+          type: string
+          description: 住所（市区町村）
+          example: 札幌市
+          minLength: 1
+          maxLength: 20
+        address:
+          type: string
+          description: 住所(（番地およびアパート、マンション名、階数など)
+          example: １番 テストマンション９９９号室
+          minLength: 1
+          maxLength: 60
+    BaseMemberResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: LINE User ID
+          example: U88661834b3730e926dc9ccd41db1837a
+        point:
+          type: integer
+          description: ポイント数
+          example: 0
+        membersNumber:
+          type: string
+          description: メンバーズナンバー（バーコード表示）
+          example: "1234567890128"
+      required:
+        - id
+        - point
+        - membersNumber
+    TemporaryMemberResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseMemberResponse"
+        - type: object
+          properties:
+            status:
+              type: string
+              description: 会員ステータス
+              enum:
+                - TEMPORARY
+              example: TEMPORARY
+          required:
+            - status
+    OfficialMemberResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseMemberResponse"
+        - type: object
+          properties:
+            status:
+              type: string
+              description: 会員ステータス
+              enum:
+                - OFFICIAL
+              example: OFFICIAL
+            email:
+              type: string
+              format: email
+              description: メールアドレス
+            familyName:
+              type: string
+              description: 姓
+              example: 山田
+            givenName:
+              type: string
+              description: 名
+              example: 太郎
+            familyNameKana:
+              type: string
+              description: 姓(カナ)
+              example: ヤマダ
+            givenNameKana:
+              type: string
+              description: 名(カナ)
+              example: タロウ
+            phoneNumber:
+              type: string
+              description: 電話番号
+            birthDate:
+              type: string
+              format: date
+              description: 生年月日
+            gender:
+              $ref: "#/components/schemas/Gender"
+            postalCode:
+              type: string
+              description: 郵便番号
+              example: "1234567"
+            pref:
+              type: string
+              description: 住所（都道府県）
+              example: 北海道
+            city:
+              type: string
+              description: 住所（市区町村）
+              example: 札幌市
+            address:
+              type: string
+              description: 住所(（番地およびアパート、マンション名、階数など)
+              example: １番 テストマンション９９９号室
+          required:
+            - status
+            - email
+            - familyName
+            - familyNameKana
+            - givenName
+            - givenNameKana
+            - phoneNumber
+            - birthDate
+            - gender
+            - postalCode
+            - pref
+            - city
+            - address
+    MemberResponse:
+      oneOf:
+        - $ref: "#/components/schemas/TemporaryMemberResponse"
+        - $ref: "#/components/schemas/OfficialMemberResponse"
+    Gender:
+      type: string
+      description: 性別
+      enum:
+        - MALE
+        - FEMALE
+        - NOT_SET
+    BadRequestErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: エラー名。サーバーサイドで発生するエラークラスの名前。
+          example: InvalidError
+        message:
+          type: string
+          description: エラーメッセージ
+          example: 不正なリクエストが送信されました
+      required:
+        - error
+        - message
+    UnauthorizedErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: エラー名。サーバーサイドで発生するエラークラスの名前。
+          example: AuthenticationError
+        message:
+          type: string
+          description: エラーメッセージ
+          example: 認証エラーが発生しました
+      required:
+        - error
+        - message
+    NotFoundErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: エラー名。サーバーサイドで発生するエラークラスの名前。
+          example: NotFoundError
+        message:
+          type: string
+          description: エラーメッセージ
+          example: 対象のリソースが見つかりませんでした。
+      required:
+        - error
+        - message
+    ConflictErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: エラー名。サーバーサイドで発生するエラークラスの名前。
+          example: ConflictError
+        message:
+          type: string
+          description: エラーメッセージ
+          example: 他の操作と競合しました
+      required:
+        - error
+        - message
+    InternalServerErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: エラー名。サーバーサイドで発生するエラークラスの名前。
+          example: InternalServerError
+        message:
+          type: string
+          description: エラーメッセージ
+          example: サーバーサイドエラーが発生しました
+      required:
+        - error
+        - message
+    AuthorizationUrlResponse:
+      type: object
+      properties:
+        authorizationUrl:
+          type: string
+          description: 認可URL
+          example: https://github.com/login/oauth/authorize?client_id=xxxx&redirect_uri=xxxx&scope=xxxx&state=xxxx
+      required:
+        - authorizationUrl
+    IntegrateMeParams:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 認可コード
+          example: jr90gq3j0ghj5hq4gg43
+          maxLength: 100
+        state:
+          type: string
+          description: ステート
+          example: 6302e470-9bd6-4f9b-a545-84ff47a38efe
+          maxLength: 100
+      required:
+        - code
+        - state
+
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      description: LINE IDトークン

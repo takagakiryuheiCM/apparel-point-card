@@ -1,0 +1,70 @@
+{
+  "name": "mach-membership-card-template",
+  "version": "0.0.0",
+  "private": true,
+  "description": "",
+  "packageManager": "pnpm@10.24.0",
+  "workspaces": [
+    "infra",
+    "server",
+    "shared/*",
+    "web",
+    "e2e"
+  ],
+  "scripts": {
+    "deploy:web:dev": "pnpm -F web run config:dev && pnpm -F web run build && pnpm -F infra run deploy:web:dev",
+    "deploy:web:stg": "pnpm -F web run config:stg && pnpm -F web run build && pnpm -F infra run deploy:web:stg",
+    "deploy:web:prd": "pnpm -F web run config:prd && pnpm -F web run build && pnpm -F infra run deploy:web:prd",
+    "deploy:server:dev": "pnpm -F infra run deploy:server:dev",
+    "deploy:server:stg": "pnpm -F infra run deploy:server:stg",
+    "deploy:server:prd": "pnpm -F infra run deploy:server:prd",
+    "validate": "pnpm -r run validate && pnpm run validate:cspell",
+    "validate:cspell": "cspell '**/*.{ts,tsx}' --cache --gitignore",
+    "codegen": "pnpm -F server -F web run codegen",
+    "update:pkgs": "ncu -u && pnpm -r run update:pkgs",
+    "sort": "sort-package-json && pnpm -r run sort",
+    "rulesync:generate": "pnpm exec rulesync generate"
+  },
+  "prettier": "@classmethod/prettier-config",
+  "devDependencies": {
+    "@classmethod/eslint-config": "0.1.7",
+    "@typescript-eslint/eslint-plugin": "7.13.1",
+    "@typescript-eslint/parser": "7.13.1",
+    "@classmethod/prettier-config": "0.0.3",
+    "@smithy/types": "3.2.0",
+    "@tsconfig/strictest": "2.0.5",
+    "cspell": "8.9.1",
+    "dotenv": "16.4.5",
+    "esbuild": "0.27.2",
+    "esbuild-register": "3.5.0",
+    "eslint": "8.57.0",
+    "eslint-plugin-strict-dependencies": "1.3.10",
+    "eslint-plugin-unused-imports": "4.3.0",
+    "npm-check-updates": "16.14.20",
+    "npm-run-all": "4.1.5",
+    "openapi2aspida": "0.23.2",
+    "prettier": "3.3.2",
+    "rulesync": "3.18.0",
+    "sort-package-json": "2.10.0",
+    "source-map-support": "0.5.21",
+    "typescript": "5.5.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "aws-sdk",
+      "core-js",
+      "esbuild",
+      "msw"
+    ]
+  },
+  "volta": {
+    "node": "22.21.1",
+    "pnpm": "10.24.0"
+  },
+  "msw": {
+    "workerDirectory": "web/public"
+  },
+  "dependencies": {
+    "aws-xray-sdk-fetch": "3.9.0"
+  }
+}

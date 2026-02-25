@@ -1,0 +1,20 @@
+name: release-server-stg
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+jobs:
+  call-deploy-server-workflow:
+    uses: ./.github/workflows/server-deploy.yaml
+    with:
+      stageName: stg
+      tagName: ${{ github.event.release.tag_name }}
+
+      # TODO: 仮置きのAWS IAM Roleのarn。stg用のAWSのIAMで上書きしてください。
+      awsRoleArn: arn:aws:iam::528715375628:role/DeployRole

@@ -1,0 +1,25 @@
+name: release-web-prd
+
+on:
+  workflow_dispatch:
+    inputs:
+      tagName:
+        required: true
+        type: string
+        description: "リリースするタグ名を入力してください"
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+jobs:
+  call-deploy-server-workflow:
+    uses: ./.github/workflows/web-deploy.yaml
+    with:
+      stageName: prd
+      tagName: ${{ inputs.tagName }}
+
+      # TODO: 仮置きのAWS IAM Roleのarn。prd用のAWSのIAMで上書きしてください。
+      awsRoleArn: arn:aws:iam::528715375628:role/DeployRole    
+

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "exclude": ["node_modules", "tsc-cache", "src/generated"],
+  "compilerOptions": {
+    "outDir": "./tsc-cache",
+    "importsNotUsedAsValues": "remove",
+    "verbatimModuleSyntax": false
+  }
+}

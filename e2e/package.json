@@ -1,0 +1,34 @@
+{
+  "name": "e2e",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "codegen": "rm -rf ./src/generated/api && openapi2aspida -i ../membership-card.openapi.yaml -o src/generated/api",
+    "fix": "run-s fix:format fix:lint validate:tsc",
+    "fix:format": "prettier --cache --write '**/*.{ts,json,yml,yaml,md}'",
+    "fix:lint": "eslint --cache --max-warnings 0 --fix '**/*.{ts,tsx}'",
+    "playwright": "playwright",
+    "sort": "sort-package-json",
+    "test": "playwright test --workers 1 --update-snapshots",
+    "test:api": "playwright test src/api-test --workers 1",
+    "test:headed": "playwright test --workers 1 --headed --update-snapshots",
+    "test:ui": "playwright test src/ui-test --workers 1 --update-snapshots",
+    "test:ui:headed": "playwright test src/ui-test --headed --workers 1 --update-snapshots",
+    "update:pkgs": "ncu -u",
+    "validate": "run-p validate:*",
+    "validate:format": "prettier --cache -c '**/*.{ts,json,yml,yaml,md}'",
+    "validate:lint": "eslint --cache --max-warnings 0 '**/*.ts'",
+    "validate:tsc": "tsc"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-lambda": "3.600.0",
+    "@aws-sdk/client-s3": "3.600.0",
+    "@aws-sdk/client-ssm": "3.600.0",
+    "@aws-sdk/lib-dynamodb": "3.602.0",
+    "@classmethod/aws-util": "file:../shared/aws-util",
+    "@playwright/test": "1.44.1",
+    "dayjs": "1.11.11",
+    "dotenv": "16.4.5",
+    "iconv-lite": "0.6.3"
+  }
+}

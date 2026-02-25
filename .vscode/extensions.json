@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "redhat.vscode-yaml",
+    "Arjun.swagger-viewer",
+    "gruntfuggly.todo-tree"
+  ]
+}

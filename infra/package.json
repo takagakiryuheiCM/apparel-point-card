@@ -1,0 +1,54 @@
+{
+  "name": "infra",
+  "version": "1.0.0",
+  "bin": {
+    "iac": "bin/infra.js"
+  },
+  "scripts": {
+    "cdk": "cdk",
+    "synth": "cdk synth",
+    "config:dev": "cp ./config.dev.ts ./config.ts",
+    "config:prd": "cp ./config.prd.ts ./config.ts",
+    "config:stg": "cp ./config.stg.ts ./config.ts",
+    "deploy:budgets-alert:dev": "pnpm run config:dev && cdk deploy 'dev-BudgetsAlertStack' --require-approval never",
+    "deploy:budgets-alert:prd": "pnpm run config:prd && cdk deploy 'BudgetsAlertStack' --require-approval never",
+    "deploy:budgets-alert:stg": "pnpm run config:stg && cdk deploy 'stg-BudgetsAlertStack' --require-approval never",
+    "deploy:gha-oidc:dev": "pnpm run config:dev && cdk deploy 'dev-GitHubActionsOidcStack' --require-approval never",
+    "deploy:gha-oidc:prd": "pnpm run config:prd && cdk deploy 'GitHubActionsOidcStack' --require-approval never",
+    "deploy:gha-oidc:stg": "pnpm run config:stg && cdk deploy 'stg-GitHubActionsOidcStack' --require-approval never",
+    "deploy:server:dev": "pnpm run config:dev && cdk deploy 'dev-ServerStack' --require-approval never",
+    "deploy:server:dev:hotswap": "pnpm run config:dev && cdk deploy 'dev-ServerStack' --require-approval never --hotswap",
+    "deploy:server:prd": "pnpm run config:prd && cdk deploy 'ServerStack' --require-approval never",
+    "deploy:server:stg": "pnpm run config:stg && cdk deploy 'stg-ServerStack' --require-approval never",
+    "deploy:web:dev": "pnpm run config:dev && cdk deploy 'dev-WebStack' --require-approval never",
+    "deploy:web:prd": "pnpm run config:prd && cdk deploy 'WebStack' --require-approval never",
+    "deploy:web:stg": "pnpm run config:stg && cdk deploy 'stg-WebStack' --require-approval never",
+    "diff:dev": "pnpm run config:dev && cdk diff",
+    "diff:prd": "pnpm run config:prd && cdk diff",
+    "diff:stg": "pnpm run config:stg && cdk diff",
+    "fix": "run-s fix:format fix:lint",
+    "fix:format": "prettier --cache --write '**/*.{ts,json,yml,yaml,md}'",
+    "fix:lint": "eslint --cache --max-warnings 0 --fix '**/*.{ts,tsx}'",
+    "sort": "sort-package-json",
+    "test": "vitest",
+    "test:snapshot": "VITE_CJS_IGNORE_WARNING=true vitest --dir ./test",
+    "update:pkgs": "ncu -u",
+    "validate": "pnpm run validate:tsc && pnpm run validate:prettier && pnpm run validate:lint",
+    "validate:lint": "eslint --cache --max-warnings 0 '**/*.{ts,tsx}'",
+    "validate:prettier": "prettier --cache -c ./**/*.ts",
+    "validate:tsc": "tsc --noEmit",
+    "watch": "tsc -w"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.221.1",
+    "constructs": "10.3.0"
+  },
+  "devDependencies": {
+    "@classmethod/aws-util": "file:../shared/aws-util",
+    "@types/node": "20.14.8",
+    "aws-cdk": "2.1031.1",
+    "ts-node": "10.9.2",
+    "typescript": "5.5.2",
+    "vitest": "1.6.1"
+  }
+}

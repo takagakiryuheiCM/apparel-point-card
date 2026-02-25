@@ -1,0 +1,23 @@
+name: release-web-dev
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "infra/**"
+      - "web/**"
+      - ".github/workflows/release-web-dev.yaml"
+      - ".github/workflows/web-deploy.yaml"
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+
+jobs:
+  call-deploy-server-workflow:
+    uses: ./.github/workflows/web-deploy.yaml
+    with:
+      stageName: dev
+      awsRoleArn: arn:aws:iam::528715375628:role/DeployRole    

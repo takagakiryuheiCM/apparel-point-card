@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  height: 100svh;
+}
+
+#root {
+  height: 100svh;
+}
+
+/* 以下、共通的に付与するスタイル */
+
+/* Chromeの場合はdisabledなselect要素にopacity0.7を付与するため文字色が淡くなってしまう。color自体は変化しておらず問題に気づきにくいため、グローバルに適用する */
+select:disabled {
+  opacity: 1;
+}

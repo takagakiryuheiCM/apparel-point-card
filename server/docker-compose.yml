@@ -1,0 +1,26 @@
+services:
+  minio:
+    image: minio/minio:RELEASE.2023-05-04T21-44-30Z
+    container_name: minio-mach-line-template
+    ports:
+      - 9000:9000
+      - 9001:9001
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ACCESS_KEY=ACCESS_KEY_DUMMY # 最低3文字
+      - MINIO_SECRET_KEY=SECRET_KEY_DUMMY # 最低8文字
+  dynamodb-local:
+    image: amazon/dynamodb-local:1.22.0
+    container_name: dynamodb-local-mach-line-template
+    ports:
+      - 8000:8000
+    command: -jar DynamoDBLocal.jar -sharedDb -dbPath .
+  dynamodb-admin:
+    container_name: dynamodb-admin-mach-line-template
+    image: aaronshaf/dynamodb-admin:latest
+    environment:
+      - DYNAMO_ENDPOINT=dynamodb-local:8000
+    ports:
+      - 8001:8001
+    depends_on:
+      - dynamodb-local

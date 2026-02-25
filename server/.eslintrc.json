@@ -1,0 +1,222 @@
+{
+  "extends": "../.eslintrc.json",
+  "plugins": ["strict-dependencies"],
+  "parserOptions": {
+    "project": ["./tsconfig.json"]
+  },
+  "settings": {
+    "import/resolver": {
+      "typescript": {}
+    }
+  },
+  "rules": {
+    "strict-dependencies/strict-dependencies": [
+      "error",
+      [
+        // アプリケーション
+        {
+          "module": "src/cli",
+          "allowReferenceFrom": [],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/di-container",
+          "allowReferenceFrom": ["src/handler", "src/cli"],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/domain",
+          "allowReferenceFrom": [
+            "src/di-container",
+            "src/cli",
+            "src/handler",
+            "src/infrastructure",
+            "src/use-case",
+            "src/presenter",
+            "src/controller",
+            "src/util"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/handler",
+          "allowReferenceFrom": [],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/infrastructure",
+          "allowReferenceFrom": [
+            "src/di-container",
+            "src/cli",
+            "src/**/*.small.test.ts",
+            "src/**/*.medium.test.ts"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/util/testing-util",
+          "allowReferenceFrom": [
+            "src/handler",
+            "src/cli",
+            "src/di-container",
+            "src/infrastructure",
+            "src/**/*.medium.test.ts",
+            "src/**/*.small.test.ts",
+            "src/**/*.dummy.ts"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "src/use-case",
+          "allowReferenceFrom": [
+            "src/di-container",
+            "src/cli",
+            "src/handler",
+            "src/infrastructure/cqrs",
+            "src/presenter",
+            "src/controller"
+          ],
+          "allowSameModule": true
+        },
+
+        // ライブラリ
+        {
+          "module": "@aws-crypto/*",
+          "allowReferenceFrom": ["src/infrastructure"],
+          "allowSameModule": true
+        },
+        {
+          "module": "@aws-sdk/*",
+          "allowReferenceFrom": [
+            "src/infrastructure",
+            "src/di-container",
+            "src/cli",
+            "src/util",
+            "src/handler",
+            "src/**/*.small.test.ts",
+            "src/**/*.medium.test.ts"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "@line/bot-sdk",
+          "allowReferenceFrom": ["src/**/*"],
+          "allowSameModule": true
+        },
+        {
+          "module": "@codegenie/serverless-express",
+          "allowReferenceFrom": ["src/handler"],
+          "allowSameModule": true
+        },
+        {
+          "module": "aws-xray-sdk",
+          "allowReferenceFrom": ["src/handler", "src/util"],
+          "allowSameModule": true
+        },
+        {
+          "module": "cors",
+          "allowReferenceFrom": ["src/handler"],
+          "allowSameModule": true
+        },
+        {
+          "module": "dayjs",
+          "allowReferenceFrom": ["src/util"],
+          "allowSameModule": true
+        },
+        {
+          "module": "dotenv",
+          "allowReferenceFrom": ["src/handler", "src/cli"],
+          "allowSameModule": true
+        },
+        {
+          "module": "express",
+          "allowReferenceFrom": [
+            "src/handler",
+            "src/presenter",
+            "src/controller"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "express-openapi-validator",
+          "allowReferenceFrom": ["src/handler"],
+          "allowSameModule": true
+        },
+        {
+          "module": "fs-extra",
+          "allowReferenceFrom": ["src/cli", "src/util", "src/infrastructure"],
+          "allowSameModule": true
+        },
+        {
+          "module": "get-stream",
+          "allowReferenceFrom": [
+            "src/infrastructure",
+            "src/**/*.medium.test.ts"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "inquirer",
+          "allowReferenceFrom": ["src/cli"],
+          "allowSameModule": true
+        },
+        {
+          "module": "inversify",
+          "allowReferenceFrom": ["src/handler", "src/cli", "src/di-container"],
+          "allowSameModule": true
+        },
+        {
+          "module": "source-map-support",
+          "allowReferenceFrom": ["src/handler", "src/cli"],
+          "allowSameModule": true
+        },
+        {
+          "module": "uuid",
+          "allowReferenceFrom": [
+            "src/infrastructure",
+            "src/util/testing-util",
+            "src/**/*.test.ts"
+          ],
+          "allowSameModule": true
+        },
+        {
+          "module": "zod",
+          "allowReferenceFrom": ["src/handler", "src/infrastructure"],
+          "allowSameModule": true
+        }
+      ]
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": ":matches(PropertyDefinition, MethodDefinition)[accessibility='private']",
+        "message": "Use #private instead"
+      }
+    ],
+    "@typescript-eslint/no-floating-promises": "error",
+    "@typescript-eslint/restrict-template-expressions": [
+      "error",
+      {
+        "allowNever": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "@typescript-eslint/unbound-method": "off",
+        "@typescript-eslint/no-explicit-any": "off",
+        "@typescript-eslint/no-unsafe-argument": "off",
+        "@typescript-eslint/no-unsafe-member-access": "off",
+        "@typescript-eslint/no-unsafe-assignment": "off"
+      }
+    },
+    {
+      "files": ["**/*.dummy.ts"],
+      "rules": {
+        "@typescript-eslint/require-await": "off"
+      }
+    }
+  ]
+}

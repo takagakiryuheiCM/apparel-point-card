@@ -1,0 +1,100 @@
+name: ci-server
+on:
+  pull_request:
+
+env:
+  MINIO_CACHE_PATH: minio-image
+  MINIO_VERSION: RELEASE.2023-05-04T21-44-30Z
+  DYNAMODB_LOCAL_CACHE_PATH: dynamodb-local-image
+  DYNAMODB_LOCAL_VERSION: 1.22.0
+
+jobs:
+  check-server:
+    runs-on: ubuntu-latest
+    outputs:
+      server: ${{ steps.changes.outputs.server }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            server:
+              - server/**
+              - .github/workflows/ci-server.yaml
+              - shared/**
+              - package.json
+              - server/package.json
+
+  ci-server:
+    runs-on: ubuntu-latest
+    needs: check-server
+    if: needs.check-server.outputs.server == 'true'
+    timeout-minutes: 30
+    env:
+      MINIO_CACHE_PATH: minio-image
+      MINIO_VERSION: RELEASE.2023-05-04T21-44-30Z
+      DYNAMODB_LOCAL_CACHE_PATH: dynamodb-local-image
+      DYNAMODB_LOCAL_VERSION: 1.22.0
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: "package.json"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Codegen
+        run: pnpm -F server run codegen
+
+      - name: Check lint
+        run: |
+          pnpm -F server run validate
+          pnpm run validate:cspell
+
+      - name: Cache minio Docker image
+        id: cache-minio
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.MINIO_CACHE_PATH }}
+          key: ${{ runner.os }}-minio-${{ env.MINIO_VERSION }}
+
+      - name: Pull and save minio Docker images
+        if: steps.cache-minio.outputs.cache-hit != 'true'
+        run: |
+          docker pull minio/minio:${MINIO_VERSION}
+          docker save minio/minio:${MINIO_VERSION} -o ${MINIO_CACHE_PATH}
+
+      - name: Cache dynamodb-local Docker image
+        id: cache-dynamodb-local
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.DYNAMODB_LOCAL_CACHE_PATH }}
+          key: ${{ runner.os }}-dynamodb-local-${{ env.DYNAMODB_LOCAL_VERSION }}
+
+      - name: Pull and save dynamodb-local Docker images
+        if: steps.cache-dynamodb-local.outputs.cache-hit != 'true'
+        run: |
+          docker pull amazon/dynamodb-local:${DYNAMODB_LOCAL_VERSION}
+          docker save amazon/dynamodb-local:${DYNAMODB_LOCAL_VERSION} -o ${DYNAMODB_LOCAL_CACHE_PATH}
+
+      - name: Load Docker images
+        run: |
+          docker load -i ${MINIO_CACHE_PATH}
+          docker load -i ${DYNAMODB_LOCAL_CACHE_PATH}
+
+      - run: pnpm -F server run docker:up:wait
+
+      - name: Run unit test with coverage
+        run: pnpm -F server run test --silent --coverage --watch=false

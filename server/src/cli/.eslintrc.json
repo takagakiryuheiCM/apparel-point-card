@@ -1,0 +1,7 @@
+{
+  "extends": "../../.eslintrc.json",
+  "rules": {
+    "strict-dependencies/strict-dependencies": "off",
+    "@typescript-eslint/no-unsafe-assignment": "off"
+  }
+}

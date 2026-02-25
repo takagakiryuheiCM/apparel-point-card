@@ -1,0 +1,62 @@
+name: ci-infra
+
+on:
+  pull_request:
+
+jobs:
+  check-infra:
+    runs-on: ubuntu-latest
+    outputs:
+      infra: ${{ steps.changes.outputs.infra }}
+    steps:
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            infra:
+              - ".github/workflows/ci-infra.yaml"
+              - "infra/**"
+              - "package.json"
+              - "infra/package.json"
+
+  ci-infra:
+    runs-on: ubuntu-latest
+    needs: check-infra
+    if: needs.check-infra.outputs.infra == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # devcertのlibnss3-toolsのインストールに失敗することがあったのでリポジトリの更新を行う
+      - name: Update package cache
+        run: sudo apt-get update
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: "package.json"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup config
+        run: pnpm -F infra run config:dev
+
+      - name: Codegen
+        run: pnpm run codegen
+
+      - name: Check lint
+        run: pnpm -F infra run validate # && pnpm run validate:cspell
+
+      - name: Prepare web assets solely for the purpose of synthesizing CDK
+        run: pnpm -F web run config:dev && pnpm -F web run build
+
+      - name: CDK synth
+        run: pnpm -F infra run synth

@@ -1,0 +1,18 @@
+[
+  {
+    "stageName": "LOCAL",
+    "accountId": "xxxxxxxxxxxx"
+  },
+  {
+    "stageName": "DEV",
+    "accountId": "528715375628"
+  },
+  {
+    "stageName": "STG",
+    "accountId": ""
+  },
+  {
+    "stageName": "PRD",
+    "accountId": ""
+  }
+]

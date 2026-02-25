@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.json",
+  "exclude": ["node_modules", "tsc-cache", "src/generated", "coverage/**"],
+  "compilerOptions": {
+    "baseUrl": "./",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "outDir": "./tsc-cache",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "target": "ES2020",
+    "types": ["vitest/globals"],
+    "allowSyntheticDefaultImports": true,
+    "exactOptionalPropertyTypes": false,
+    "strictNullChecks": true
+  }
+}

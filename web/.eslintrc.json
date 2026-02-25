@@ -1,0 +1,39 @@
+{
+  "extends": [
+    "../.eslintrc.json",
+    "@classmethod/eslint-config/react",
+    "plugin:tailwindcss/recommended",
+    "plugin:react-hooks/recommended",
+    "plugin:storybook/recommended"
+  ],
+  "rules": {
+    "react/jsx-curly-brace-presence": "error",
+    "react/prop-types": "off",
+    "react-hooks/exhaustive-deps": "warn",
+    "react-hooks/rules-of-hooks": "error",
+    "@typescript-eslint/no-misused-promises": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "tailwind-merge",
+            "importNames": ["twMerge"],
+            "message": "twMergeは @/utils/tailwind に定義されてるカスタムされたものを使ってください"
+          },
+          {
+            "name": "tailwind-variants",
+            "importNames": ["tv"],
+            "message": "tvは @/utils/tailwind に定義されてるカスタムされたものを使ってください"
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@/features/*/*"],
+            "message": "features配下のファイルを直接importせずに、Barrelを利用してimportしてください"
+          }
+        ]
+      }
+    ]
+  }
+}

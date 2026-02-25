@@ -1,0 +1,7 @@
+packages:
+  - "infra"
+  - "server"
+  - "shared/*"
+  - "web"
+  - "e2e"
+minimumReleaseAge: 30240
