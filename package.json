@@ -28,7 +28,7 @@
   "prettier": "@classmethod/prettier-config",
   "devDependencies": {
     "@classmethod/eslint-config": "0.1.7",
-    "@typescript-eslint/eslint-plugin": "7.13.1",
+    "@typescript-eslint/eslint-plugin": "7.18.0",
     "@typescript-eslint/parser": "7.13.1",
     "@classmethod/prettier-config": "0.0.3",
     "@smithy/types": "3.2.0",
