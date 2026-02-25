@@ -63,7 +63,7 @@
     "aws-sdk-client-mock": "4.0.1",
     "eslint-import-resolver-typescript": "3.6.1",
     "inquirer": "9.2.23",
-    "vite-tsconfig-paths": "4.3.2",
+    "vite-tsconfig-paths": "6.0.5",
     "vitest": "1.6.1"
   }
 }
