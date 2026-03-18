@@ -40,15 +40,15 @@
     "watch": "tsc -w"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.221.1",
-    "constructs": "10.3.0"
+    "aws-cdk-lib": "2.240.0",
+    "constructs": "10.5.1"
   },
   "devDependencies": {
     "@classmethod/aws-util": "file:../shared/aws-util",
     "@types/node": "20.14.8",
-    "aws-cdk": "2.1031.1",
+    "aws-cdk": "2.1107.0",
     "ts-node": "10.9.2",
-    "typescript": "5.5.2",
+    "typescript": "5.9.3",
     "vitest": "1.6.1"
   }
 }
